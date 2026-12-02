@@ -13,7 +13,7 @@ from __future__ import annotations
 import polars as pl
 
 from tx_data.builds._base import canonical_output_path, log
-from tx_data.normalize import canonical_chr_expr
+from tx_data.normalize import canonical_chr_expr, canonical_segment_expr
 from tx_data.sources import resolve_source
 
 TABLE = "alpaca"
@@ -21,7 +21,8 @@ TABLE = "alpaca"
 
 def derive(df: pl.DataFrame) -> pl.DataFrame:
     """Parse `segment` and add the derived CN columns (shared with `wgs_alpaca`)."""
-    # Parse `segment` = "<chr>_<start>_<end>".
+    # Parse `segment` = "<chr>_<start>_<end>"; its chromosome part is made canonical first.
+    df = df.with_columns(canonical_segment_expr("segment"))
     seg_parts = pl.col("segment").str.split_exact("_", 2).struct.rename_fields(
         ["segment_chr", "segment_start_s", "segment_end_s"]
     )

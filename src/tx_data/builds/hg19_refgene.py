@@ -45,7 +45,9 @@ _KEEP_CHR = {f"chr{c}" for c in list(range(1, 23)) + ["X", "Y", "M"]}
 
 
 def _strip_chr(col: str = "chromosome") -> pl.Expr:
-    return pl.col(col).str.replace(r"^chr", "").str.replace(r"^M$", "MT")
+    from tx_data.normalize import canonical_chr_expr
+
+    return canonical_chr_expr(col)
 
 
 def build() -> pl.DataFrame:
