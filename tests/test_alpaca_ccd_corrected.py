@@ -35,3 +35,11 @@ def test_sandbox_build_covers_corrected_tumours():
     assert set(ccd["tumour_id"]) == set(cn["tumour_id"])
     single = cn.group_by("tumour_id").agg(pl.col("clone").n_unique().alias("n")).filter(pl.col("n") == 1)
     assert (ccd.filter(pl.col("tumour_id").is_in(single["tumour_id"].to_list()))["ccd"] == 0).all()
+
+
+def test_wgs_table_from_its_own_dir(tmp_path, monkeypatch):
+    monkeypatch.delenv(m.ENV_DIR, raising=False)
+    monkeypatch.setenv(m.WGS_ENV_DIR, str(tmp_path))
+    assert m.source(None, m.WGS_TABLE, m.WGS_ENV_DIR) == tmp_path / m.FILE
+    wgs = pl.read_parquet(DATA_DIR / "wgs_alpaca_ccd_corrected.parquet")
+    assert set(wgs["tumour_id"]) == set(pl.read_parquet(DATA_DIR / "wgs_alpaca_corrected.parquet")["tumour_id"])

@@ -117,4 +117,5 @@ BUILDERS = {
     "chr_table": chr_table.build,
     "wgs_wgd_calls": wgs_wgd_calls.build,
     "wgs_alpaca_corrected": alpaca_corrected.build_wgs,
+    "wgs_alpaca_ccd_corrected": alpaca_ccd_corrected.build_wgs,
 }

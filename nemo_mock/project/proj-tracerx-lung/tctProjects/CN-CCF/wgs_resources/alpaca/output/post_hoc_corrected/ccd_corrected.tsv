@@ -1,0 +1,12 @@
+tumour_id	n_clones	ccd	ccd_original	ccd_delta	tumour_corrected	most_different_clone_1	most_different_clone_2
+LTX0104-Tumour1	1	0.0	0.0	0.0	false	NA	NA
+LTX0101-Tumour1	1	0.0	0.0	0.0	false	NA	NA
+LTX0104-Tumour2	2	4.58257569495584	4.58257569495584	0.0	false	clone1	clone2
+LTX0003-Tumour1	1	0.0	0.0	0.0	false	NA	NA
+LTX0001-Tumour1	1	0.0	0.0	0.0	false	NA	NA
+LTX0002-Tumour1	1	0.0	0.0	0.0	false	NA	NA
+LTX0004-Tumour1	3	5.385164807134504	5.385164807134504	0.0	false	clone2	clone3
+LTX0105-Tumour1	1	0.0	0.0	0.0	false	NA	NA
+LTX0102-Tumour1	1	0.0	0.0	0.0	false	NA	NA
+LTX0103-Tumour1	2	4.0	4.0	0.0	false	clone1	clone2
+LTX0106-Tumour1	1	0.0	0.0	0.0	false	NA	NA

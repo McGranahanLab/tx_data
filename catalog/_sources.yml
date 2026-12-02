@@ -702,6 +702,17 @@ sources:
       WGS counterpart of alpaca_corrected: `wgs_alpaca` with the copy number of missing clones re-inferred
       from the WGS WGD calls. Separate tables so loading the WGS correction doesn't overwrite the WES one.
 
+  wgs_alpaca_ccd_corrected:
+    cohort: wgs
+    # Mock layout only; real location = build parameter, as wgs_alpaca_corrected (TX_WGS_ALPACA_CORRECTED_DIR).
+    relative_path: alpaca/output/post_hoc_corrected/ccd_corrected.tsv
+    format: tsv
+    header: true
+    received: 2026-12-02
+    received_via: darwins_analysis WGD_pipeline config.wgs.toml, correct step (ccd_corrected.tsv; Piotr, 2026-12-02)
+    notes: |
+      WGS counterpart of alpaca_ccd_corrected: ALPACA's CCD per tumour on the corrected WGS copy number.
+
   wgs_alpaca_wgd_ratios_corrected:
     cohort: wgs
     # Mock layout only; real location = build parameter (see wgs_alpaca_corrected).
