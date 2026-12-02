@@ -35,6 +35,7 @@ TABLES = (
     "alpaca_wgd_ratios",
     # alpaca_corrected emits TWO parquets (alpaca_corrected, alpaca_wgd_ratios_corrected)
     "alpaca_corrected",
+    "alpaca_ccd_corrected",   # CCD on the corrected CN; same location as alpaca_corrected
     "kallisto",
     "clone_proportions",
     # id_crosswalk must come before clone_info / seeding_table — the latter

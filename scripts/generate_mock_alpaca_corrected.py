@@ -34,7 +34,7 @@ def main() -> None:
     args = ap.parse_args()
     src = Path(os.environ.get("APC_SRC", REPO_ROOT.parent / "darwins_analysis" / "alpaca_post_hoc_correction"))
     sys.path.insert(0, str(src))
-    from apc import correct  # noqa: PLC0415
+    from apc import ccd, correct  # noqa: PLC0415
 
     d = args.data_dir
     res = correct.run(pl.read_parquet(d / "alpaca.parquet"), pl.read_parquet(d / "clone_proportions.parquet"),
@@ -42,6 +42,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     res["alpaca_corrected"].write_parquet(OUT / "alpaca_corrected.parquet")
     res["wgd_ratios_corrected"].write_csv(OUT / "wgd_ratios_corrected.tsv", separator="\t", null_value="NA")
+    ccd.ccd_corrected(res["alpaca_corrected"]).write_csv(OUT / "ccd_corrected.tsv", separator="\t", null_value="NA")
     print(f"wrote {OUT} ({int(res['alpaca_corrected']['corrected'].sum())} corrected rows, "
           f"{res['corrections'].height} clones)")
 
