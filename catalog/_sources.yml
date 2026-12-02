@@ -73,6 +73,13 @@ alt_source_roots:
   # label holding SCoutput.CLEAN, treeTable, allTrees, clusterInfo (not the
   # 2026_0721_updated_solutions run).
   conipher_wgs: /nemo/project/proj-tracerx-wgs/working/grimesk/CONIPHERwgs/2026_08_mean_max_absent/runs/cleaning_noisefloor_artefact/snv
+  # WES ALPACA production run (Piotr, 2026-12-02): the tracerx800 pipeline writes the per-tumour inputs and the
+  # outputs of one run here. hg19 now; for hg38 change these two lines to .../tracerx800/hg38/... .
+  # tx_data reads the run directly, NOT through the tracerx_842/ALPACA/{input,output} release links: those
+  # links are to point at tx_data later, so reading them would make tx_data read itself.
+  # (/camp/project/... is the same storage as /nemo/project/...; tx_data uses the /nemo form.)
+  alpaca_wes_input: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_input/tx842/default_run
+  alpaca_wes_output: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run
 
 sources:
   muttable:
@@ -171,7 +178,8 @@ sources:
 
   alpaca:
     cohort: wes
-    relative_path: ALPACA/output/cohort_results/all_tumours_combined.csv
+    source_root: alpaca_wes_output
+    relative_path: cohort_results/all_tumours_combined.csv   # file name assumed from the old release layout: TO CONFIRM in the hg19 run
     format: csv
     header: true
     received: 2026-09-03
@@ -183,10 +191,11 @@ sources:
 
   alpaca_wgd_ratios:
     cohort: wes
+    source_root: alpaca_wes_output
     # Path CONFIRMED by Piotr 2026-11-09 (tracerx_842/ALPACA/output/tumour_results/<tumour>/).
     # Release run = 12-column format, consistent with all_tumours_combined.csv.
     # (An older, unused run wrote tracerx800/output/tx842/snp_filt_0_cn_rec_FFT/tumour_results/<tumour>/wgd_ratio_scores.csv.)
-    relative_path_pattern: "ALPACA/output/tumour_results/{tumour_id}/wgd_ratio_scores.csv"
+    relative_path_pattern: "tumour_results/{tumour_id}/wgd_ratio_scores.csv"
     format: csv
     header: true
     per_tumour: true
@@ -229,7 +238,8 @@ sources:
 
   clone_proportions:
     cohort: wes
-    relative_path_pattern: "ALPACA/input/{tumour_id}/cp_table.csv"
+    source_root: alpaca_wes_input
+    relative_path_pattern: "{tumour_id}/cp_table.csv"
     format: csv
     header: true
     per_tumour: true
@@ -292,11 +302,12 @@ sources:
 
   msai_segments:
     cohort: wes
-    relative_path_pattern: "ALPACA/input/{tumour_id}/ALPACA_input_table.csv"
+    source_root: alpaca_wes_input
+    relative_path_pattern: "{tumour_id}/ALPACA_input_table.csv"
     format: csv
     header: true
     per_tumour: true
-    per_tumour_layout: nested        # ALPACA/input/<tumour_id>/
+    per_tumour_layout: nested        # <alpaca_wes_input>/<tumour_id>/
     tumour_id_form: "LTX0001-Tumour1"
     received: 2026-11-24
     received_via: Piotr (Slack DM) - WES ALPACA folder, tables as on the WGS side
@@ -610,9 +621,10 @@ sources:
 
   alpaca_trees:
     cohort: wes
+    source_root: alpaca_wes_input
     # ALPACA's input tree, next to cp_table.csv. Location assumed from the cp_table layout (2026-11-19);
     # TO CONFIRM on Nemo.
-    relative_path_pattern: "ALPACA/input/{tumour_id}/tree_paths.json"
+    relative_path_pattern: "{tumour_id}/tree_paths.json"
     format: json
     per_tumour: true
     per_tumour_layout: nested

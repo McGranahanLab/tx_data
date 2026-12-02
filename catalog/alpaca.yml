@@ -11,7 +11,7 @@ description: |
 
 provenance:
   cohort: TRACERx 842 (Tx842)
-  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/lungTx/Tx842/release/tracerx_842/ALPACA/output/cohort_results/all_tumours_combined.csv
+  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run/cohort_results/all_tumours_combined.csv
   format_on_source: comma-separated CSV, header row
   received: 2026-09-03
   received_via: 6-row head sent by User for cataloguing

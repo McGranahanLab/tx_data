@@ -20,6 +20,20 @@ declared in `catalog/_sources.yml` (per source) and in each
 `catalog/<table>.yml`; tests keep the two in sync. All tables built so far
 are WES. Do not join WES and WGS tables without doing so explicitly.
 
+## WES ALPACA source (2026-12-02)
+
+WES ALPACA tables (`clone_proportions`, `msai_segments`, `alpaca_trees`, `alpaca`, `alpaca_wgd_ratios`) read the
+ALPACA production run directly, via two `alt_source_roots` aliases in `catalog/_sources.yml`:
+
+| Alias | Path (hg19 run) |
+|---|---|
+| `alpaca_wes_input` | `/nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_input/tx842/default_run` |
+| `alpaca_wes_output` | `/nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run` |
+
+For hg38, change those two lines. tx_data no longer reads the `tracerx_842/ALPACA/{input,output}` release links
+(they are to point at tx_data). Every tumour with CONIPHER output but no ALPACA result is listed in the build
+report and `data/build_issues.tsv` (severity `missing`); see `src/tx_data/builds/alpaca_coverage.py`.
+
 ## Path abstraction
 
 Code never hardcodes `/nemo`. Every source root in `catalog/_sources.yml` is

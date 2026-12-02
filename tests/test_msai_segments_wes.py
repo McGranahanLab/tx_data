@@ -67,7 +67,8 @@ def test_tumour_id_mismatch_and_columns(tmp_path):
         ms.read_one("LTX0002-Tumour1", f)
 
 
-def test_alpaca_symlinks_are_logged(tmp_path, capsys):
+def test_alpaca_symlinks_are_logged(tmp_path, capsys, monkeypatch):
+    import tx_data.sources as src
     from tx_data.builds import msai_segments as ms
 
     (tmp_path / "runs" / "v2" / "input").mkdir(parents=True)
@@ -75,6 +76,7 @@ def test_alpaca_symlinks_are_logged(tmp_path, capsys):
     (tmp_path / "ALPACA").mkdir()
     (tmp_path / "ALPACA" / "input").symlink_to(tmp_path / "runs" / "v2" / "input")
     (tmp_path / "ALPACA" / "output").symlink_to(tmp_path / "runs" / "v1" / "output")
+    monkeypatch.setattr(src, "alt_root", lambda alias, root=None: tmp_path / "ALPACA" / "output")
     ms.log_alpaca_links(tmp_path / "ALPACA" / "input")
     out = capsys.readouterr().out
     assert "runs/v2/input" in out and "runs/v1/output" in out and out.count("is a symlink") == 2

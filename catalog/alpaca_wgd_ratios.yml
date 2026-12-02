@@ -14,15 +14,15 @@ description: |
 
 provenance:
   cohort: TRACERx 842 (Tx842)
-  hpc_source_pattern: /nemo/project/proj-tracerx-lung/tctProjects/lungTx/Tx842/release/tracerx_842/ALPACA/output/tumour_results/<tumour_id>/wgd_ratio_scores.csv
+  hpc_source_pattern: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run/tumour_results/<tumour_id>/wgd_ratio_scores.csv
   hpc_source_status: |
-    CONFIRMED by Piotr 2026-11-09: the release files are at
-    `tracerx_842/ALPACA/output/tumour_results/<tumour>/wgd_ratio_scores.csv`
-    (the pattern above). The release run writes the 12-column format
+    Format CONFIRMED by Piotr 2026-11-09 (then read through the release link
+    `tracerx_842/ALPACA/output/tumour_results/<tumour>/`). Since 2026-12-02
+    read from the hg19 production run folder (pattern above). The release run writes the 12-column format
     (tumour_id, clone, parent, ratio_A, ratio_B, ratio_total,
     segments_used_A, segments_used_B, segments_used_total, weight_sum_A,
     weight_sum_B, weight_sum_total) and is consistent with the cohort ALPACA
-    output `ALPACA/output/cohort_results/all_tumours_combined.csv` (`alpaca`).
+    output `cohort_results/all_tumours_combined.csv` of the same run (`alpaca`).
     An older run wrote `tracerx800/output/tx842/snp_filt_0_cn_rec_FFT/tumour_results/<tumour>/wgd_ratio_scores.csv`;
     not used.
   format_on_source: comma-separated CSV, one file per tumour, header row, no index column
