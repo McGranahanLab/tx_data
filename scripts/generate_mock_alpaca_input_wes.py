@@ -1,4 +1,4 @@
-"""Write the WES ALPACA input mocks: `ALPACA/input/<tumour_id>/ALPACA_input_table.csv` (msai_segments, 2026-11-24).
+"""Write the WES ALPACA input mocks: `<alpaca_wes_input>/<tumour_id>/ALPACA_input_table.csv` (msai_segments, 2026-11-24).
 
 Per tumour with a cp_table.csv in the mock, each sample's fractional allele CN on each ALPACA segment is the
 clone mixture of the mock ALPACA output (`all_tumours_combined.csv` pred_CN_A/B weighted by the cp_table
@@ -15,18 +15,20 @@ import random
 from collections import defaultdict
 
 from tx_data.paths import DEFAULT_MOCK_ROOT
+from tx_data.sources import alt_root
 
-ALPACA = DEFAULT_MOCK_ROOT / "project/proj-tracerx-lung/tctProjects/lungTx/Tx842/release/tracerx_842/ALPACA"
+ALPACA_IN = alt_root("alpaca_wes_input", DEFAULT_MOCK_ROOT)
+ALPACA_OUT = alt_root("alpaca_wes_output", DEFAULT_MOCK_ROOT)
 
 
 def main() -> None:
     rng = random.Random(20261124)
     cn: dict[str, dict[str, dict[str, tuple[int, int]]]] = defaultdict(lambda: defaultdict(dict))
-    with open(ALPACA / "output" / "cohort_results" / "all_tumours_combined.csv") as fh:
+    with open(ALPACA_OUT / "cohort_results" / "all_tumours_combined.csv") as fh:
         for r in csv.DictReader(fh):
             cn[r["tumour_id"]][r["segment"]][r["clone"]] = (int(r["pred_CN_A"]), int(r["pred_CN_B"]))
     n = 0
-    for tdir in sorted((ALPACA / "input").iterdir()):
+    for tdir in sorted(ALPACA_IN.iterdir()):
         cp_path = tdir / "cp_table.csv"
         if not cp_path.is_file() or tdir.name not in cn:
             continue
@@ -42,7 +44,7 @@ def main() -> None:
                 out.append(f"{tdir.name},{seg},{s},{a},{b}")
         (tdir / "ALPACA_input_table.csv").write_text("\n".join(out) + "\n")
         n += 1
-    print(f"wrote ALPACA_input_table.csv for {n} WES mock tumours under {ALPACA / 'input'}")
+    print(f"wrote ALPACA_input_table.csv for {n} WES mock tumours under {ALPACA_IN}")
 
 
 if __name__ == "__main__":

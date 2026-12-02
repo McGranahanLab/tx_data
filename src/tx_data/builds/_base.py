@@ -27,7 +27,7 @@ def log(msg: str) -> None:
 # data/build_issues.tsv and the build report.
 ISSUES_DIR = DATA_DIR / "_issues"
 ISSUE_COLS = ("table", "tumour_id", "severity", "reason", "path")
-SEVERITIES = ("skipped", "partial", "warning")
+SEVERITIES = ("skipped", "partial", "warning", "missing")   # missing: see builds/alpaca_coverage.py
 
 
 class Issues:

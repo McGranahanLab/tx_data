@@ -152,7 +152,7 @@ def _missing_outputs(data_dir: Path, name: str) -> list[str]:
 
 
 def _combined_issues(data_dir: Path, failures: dict[str, dict[str, str]]) -> pl.DataFrame:
-    """Per-tumour issues (skipped / partial / warning) of the tables built this run -> data/build_issues.tsv."""
+    """Per-tumour issues (skipped / partial / warning / missing) of the tables built this run -> data/build_issues.tsv."""
     from tx_data.builds._base import ISSUE_COLS, ISSUES_DIR
 
     frames = [pl.read_csv(ISSUES_DIR / f"{n}.tsv", separator="\t", infer_schema_length=0)
@@ -283,6 +283,13 @@ if __name__ == "__main__":
                 "traceback": tb,
             }
             log(f"FAILED {name}: {type(e).__name__}: {e}")
+
+    # Every tumour with CONIPHER output but no WES ALPACA result -> `missing` rows in the ALPACA tables' issues.
+    from tx_data.builds import alpaca_coverage
+    try:
+        alpaca_coverage.check(DATA_DIR, set(failures))
+    except Exception as e:  # the check must never break a build
+        log(f"alpaca_coverage check failed: {type(e).__name__}: {e}")
 
     manifest = _write_manifest(
         DATA_DIR, data_root, data_root_is_mock, failures, log,

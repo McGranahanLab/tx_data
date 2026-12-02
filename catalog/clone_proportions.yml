@@ -6,8 +6,8 @@ description: |
   composed of `clone` in that tumour's subclonal reconstruction.
 
   This table is emitted by CONIPHER and consumed by ALPACA as input; the
-  canonical release ships it as one CSV per tumour under
-  `ALPACA/input/<tumour_id>/cp_table.csv`.
+  ALPACA input run folder holds one CSV per tumour,
+  `<alpaca_wes_input>/<tumour_id>/cp_table.csv` (hg19 production run since 2026-12-02).
 
   Downstream analyses (e.g. lof_gene subclonal LoF calls) use it to decide
   which clones are actually detectable in the tumour and at what magnitude —
@@ -16,7 +16,7 @@ description: |
 
 provenance:
   cohort: TRACERx 842 (Tx842)
-  hpc_source_pattern: /nemo/project/proj-tracerx-lung/tctProjects/lungTx/Tx842/release/tracerx_842/ALPACA/input/<tumour_id>/cp_table.csv
+  hpc_source_pattern: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_input/tx842/default_run/<tumour_id>/cp_table.csv
   format_on_source: comma-separated CSV, one file per tumour, header row
   received: 2026-09-09
   received_via: single-tumour example (LTX0001-Tumour1) sent by User

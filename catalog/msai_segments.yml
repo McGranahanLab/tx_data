@@ -6,7 +6,7 @@ description: Fractional allele-specific copy number per segment per sample for t
   through WGD_pipeline `config.wes.toml` (Piotr, 2026-11-24).
 provenance:
   cohort: TRACERx 842 (WES)
-  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/lungTx/Tx842/release/tracerx_842/ALPACA/input/<tumour_id>/ALPACA_input_table.csv
+  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_input/tx842/default_run/<tumour_id>/ALPACA_input_table.csv
   format_on_source: CSV, header row, one per tumour (tumour_id, segment, sample, cpnA, cpnB)
   received: '2026-11-24'
   received_via: 'Piotr (Slack DM): WES ALPACA folder; tables as on the WGS side'
@@ -23,7 +23,7 @@ chr_prefix: false
 columns:
 - name: tumour_id
   type: VARCHAR
-  description: Canonical tumour ID (`LTX0001-Tumour1`), the ALPACA/input folder name; the file's tumour_id must agree.
+  description: Canonical tumour ID (`LTX0001-Tumour1`), the folder name under the ALPACA input run folder; the file's tumour_id must agree.
   null_semantics: not_applicable
   derived: true
 - name: patient_id
@@ -90,8 +90,9 @@ scope_notes: 'Why WES and WGS segments differ (Piotr, 2026-11-24): WES runs ASCA
   per sample, and the same solution feeds CONIPHER and ALPACA. The name `msai_segments` is kept for symmetry with the
   WGS input.
 
-  ALPACA/input and ALPACA/output are symbolic links that the ALPACA pipeline does not update, so they can point at different
-  ALPACA versions; the build logs where both resolve to. Check them after every ALPACA rerun.
+  Since 2026-12-02 the source is the WES ALPACA run folder (alt_source_roots `alpaca_wes_input`, hg19 production run),
+  not the tracerx_842/ALPACA/{input,output} release links: the pipeline does not update those links, and they are to point
+  at tx_data later. The build logs the input and output run folders it reads.
 
   '
 open_questions:

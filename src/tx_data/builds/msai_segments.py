@@ -1,7 +1,7 @@
 """Build msai_segments (WES) → canonical Parquet.
 
 Fractional allele-specific CN per segment per sample for the WES cohort, from the ALPACA input
-`ALPACA/input/<tumour_id>/ALPACA_input_table.csv` (Piotr, 2026-11-24). WES counterpart of
+`<alpaca_wes_input>/<tumour_id>/ALPACA_input_table.csv` (Piotr, 2026-11-24; run folder since 2026-12-02). WES counterpart of
 `wgs_consensus_segments` and input of WGD step 00 (`segments` in WGD_pipeline's `config.wes.toml`).
 
 Why the ALPACA input: WES copy number is ASCAT, then Refphase, and Refphase detects MSAI itself, so
@@ -37,15 +37,22 @@ SCHEMA = {"tumour_id": pl.String, "patient_id": pl.String, "sample": pl.String, 
 
 
 def log_alpaca_links(input_root: Path) -> None:
-    """Log where ALPACA/input and ALPACA/output resolve to (unsynchronised symlinks)."""
-    for d in (input_root, input_root.parent / "output"):
-        kind = f"symlink -> {os.readlink(d)}" if d.is_symlink() else "directory"
+    """Log the ALPACA input and output run folders this build reads (resolved, in case either is a symlink).
+
+    Until 2026-12-02 tx_data read WES ALPACA through the release links tracerx_842/ALPACA/{input,output}, which
+    the pipeline doesn't update; it now reads the run folders (alt_source_roots alpaca_wes_input / _output).
+    Logging both keeps a mismatched pair visible in the build log.
+    """
+    from tx_data.sources import alt_root
+
+    for d in (input_root, alt_root("alpaca_wes_output")):
+        kind = f"symlink -> {os.readlink(d)}" if d.is_symlink() else ("directory" if d.is_dir() else "MISSING")
         log(f"{TABLE}: {d} is a {kind} (resolves to {d.resolve()})")
 
 
 def discover(issues: Issues | None = None) -> list[tuple[str, Path]]:
     probe = resolve_source(TABLE, tumour_id="__probe__")
-    root = probe.parent.parent                          # ALPACA/input/
+    root = probe.parent.parent                          # <alpaca_wes_input>/
     if not root.is_dir():
         log(f"{TABLE}: ALPACA input root does not exist: {root}")
         return []

@@ -34,8 +34,11 @@ import polars as pl
 import pytest
 
 from tx_data.paths import DEFAULT_MOCK_ROOT, REPO_ROOT
+from tx_data.sources import alt_root
 
 WES = DEFAULT_MOCK_ROOT / "project/proj-tracerx-lung/tctProjects/lungTx/Tx842/release/tracerx_842"
+ALPACA_IN = alt_root("alpaca_wes_input", DEFAULT_MOCK_ROOT)
+ALPACA_OUT = alt_root("alpaca_wes_output", DEFAULT_MOCK_ROOT)
 MANIFEST = DEFAULT_MOCK_ROOT / "_cohort_manifest.json"
 PGDD_DIR = WES / "WGD/release_tx842/pgdd"
 PGDD_TRUTH = REPO_ROOT / "synthetic/pgdd/pgdd_mock_scenarios.json"
@@ -99,7 +102,7 @@ def rds() -> dict[str, dict]:
 
 @pytest.fixture(scope="module")
 def cp_tables() -> dict[str, pl.DataFrame]:
-    return {p.parent.name: pl.read_csv(p) for p in sorted((WES / "ALPACA/input").glob("*/cp_table.csv"))}
+    return {p.parent.name: pl.read_csv(p) for p in sorted(ALPACA_IN.glob("*/cp_table.csv"))}
 
 
 @pytest.fixture(scope="module")
@@ -122,7 +125,7 @@ def muttable_samples() -> dict[str, set[str]]:
 # ---- clone sets -------------------------------------------------------------
 
 def test_tree_clones_agree_across_sources(manifest, tree_tumours, rds, cp_tables, clone_info):
-    alpaca_out = pl.read_csv(WES / "ALPACA/output/cohort_results/all_tumours_combined.csv")
+    alpaca_out = pl.read_csv(ALPACA_OUT / "cohort_results/all_tumours_combined.csv")
     ci_tree = clone_info.filter(pl.col("treeClones"))
     assert set(cp_tables) == set(rds) == set(tree_tumours) == set(alpaca_out["tumour_id"]) \
         == set(clone_info["tumour_id"])
@@ -237,7 +240,7 @@ def test_region_hashes_in_sample_map_once(manifest):
 
 # ---- ALPACA WGD ratios (alpaca wgd) ------------------------------------------
 
-WGD_RATIO_DIR = WES / "ALPACA/output/tumour_results"
+WGD_RATIO_DIR = ALPACA_OUT / "tumour_results"
 
 
 @pytest.fixture(scope="module")
@@ -250,7 +253,7 @@ def test_wgd_ratio_clones_and_parents_match_tree(manifest, tree_tumours, cp_tabl
     assert set(wgd_ratios) == set(tree_tumours)
     wgd_calls = pl.read_csv(WES / "WGD/release_tx842/WGD_calls.tsv", separator="\t",
                             columns=["tumour_id", "clone", "parent"])
-    alpaca_out = pl.read_csv(WES / "ALPACA/output/cohort_results/all_tumours_combined.csv")
+    alpaca_out = pl.read_csv(ALPACA_OUT / "cohort_results/all_tumours_combined.csv")
     bad = []
     for t in tree_tumours:
         df = wgd_ratios[t]
@@ -278,7 +281,7 @@ def test_wgd_ratios_match_alpaca_cn(wgd_ratios):
     Independent of ALPACA's code: segment-length-weighted mean of child/parent
     CN over segments with parent CN > 0; parent `diploid` = CN 1|1.
     """
-    cn = pl.read_csv(WES / "ALPACA/output/cohort_results/all_tumours_combined.csv").with_columns(
+    cn = pl.read_csv(ALPACA_OUT / "cohort_results/all_tumours_combined.csv").with_columns(
         (pl.col("segment").str.split("_").list.get(2).cast(pl.Int64)
          - pl.col("segment").str.split("_").list.get(1).cast(pl.Int64)).alias("len"),
         (pl.col("pred_CN_A") + pl.col("pred_CN_B")).alias("pred_CN_total"),

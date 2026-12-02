@@ -101,3 +101,20 @@ def cohort_root(cohort: str) -> Path:
     if cohort not in cohorts:
         raise KeyError(f"Cohort {cohort!r} not in _sources.yml `cohorts:`")
     return nemo_path(cohorts[cohort]["source_root_default"])
+
+
+def alt_root(alias: str, root: Path | None = None) -> Path:
+    """Resolve an `alt_source_roots` alias under ``root`` (default: the current `nemo_root()`).
+
+    Mock generators and tests pass ``root=DEFAULT_MOCK_ROOT`` so they never hardcode a run folder.
+    """
+    from pathlib import PurePosixPath
+
+    from tx_data.paths import NEMO_PREFIX
+
+    roots = load_sources().get("alt_source_roots", {})
+    if alias not in roots:
+        raise KeyError(f"Alias {alias!r} not in _sources.yml `alt_source_roots:`")
+    if root is None:
+        return nemo_path(roots[alias])
+    return Path(root) / PurePosixPath(roots[alias]).relative_to(NEMO_PREFIX)

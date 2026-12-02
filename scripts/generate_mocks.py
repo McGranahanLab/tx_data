@@ -58,6 +58,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from tx_data.paths import REPO_ROOT
+from tx_data.sources import alt_root
 
 # nemo_mock/ mirrors /nemo 1:1. MANIFEST_DIR holds mock-only metadata (not
 # part of the mirror); WES_ROOT is the WES release tree (tracerx_842), which
@@ -67,8 +68,9 @@ MOCK_TCT = MANIFEST_DIR / "project" / "proj-tracerx-lung" / "tctProjects"
 MOCK_ROOT = MOCK_TCT / "lungTx" / "Tx842" / "release" / "tracerx_842"
 AM_ROOT = MOCK_TCT / "CN-CCF" / "alphamissense" / "output" / "annotated_muttables" / "tx842"
 WGD_DIR = MOCK_ROOT / "WGD" / "release_tx842"
-ALPACA_DIR = MOCK_ROOT / "ALPACA" / "output" / "cohort_results"
-CLONE_PROP_ROOT = MOCK_ROOT / "ALPACA" / "input"
+# WES ALPACA run folders (alt_source_roots alpaca_wes_output / alpaca_wes_input; hg19 production run layout).
+ALPACA_DIR = alt_root("alpaca_wes_output", MANIFEST_DIR) / "cohort_results"
+CLONE_PROP_ROOT = alt_root("alpaca_wes_input", MANIFEST_DIR)
 KALLISTO_DIR = MOCK_TCT / "lungTx" / "Tx842" / "release" / "tx842_mets_rnaseq" / "_aggregate" / "kallisto_mat"
 SAMPLE_MAP_DIR = MOCK_ROOT / "mapping_files"
 

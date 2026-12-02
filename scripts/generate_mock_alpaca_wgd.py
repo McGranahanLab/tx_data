@@ -43,8 +43,10 @@ WES_ROOT = (
     REPO_ROOT / "nemo_mock" / "project" / "proj-tracerx-lung" / "tctProjects"
     / "lungTx" / "Tx842" / "release" / "tracerx_842"
 )
-ALPACA_COMBINED = WES_ROOT / "ALPACA" / "output" / "cohort_results" / "all_tumours_combined.csv"
-OUT_ROOT = WES_ROOT / "ALPACA" / "output" / "tumour_results"
+# WES ALPACA run folder (alt_source_roots alpaca_wes_output), resolved under the mock root.
+_ALPACA_OUT = REPO_ROOT / "nemo_mock" / "project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run"
+ALPACA_COMBINED = _ALPACA_OUT / "cohort_results" / "all_tumours_combined.csv"
+OUT_ROOT = _ALPACA_OUT / "tumour_results"
 OUT_NAME = "wgd_ratio_scores.csv"
 
 ALPACA_SRC = Path(os.environ.get("ALPACA_SRC", "/tmp/alpaca_model"))
