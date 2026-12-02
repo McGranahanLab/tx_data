@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from tx_data.normalize import canonical_chr_expr
+
 from tx_data.builds._base import canonical_output_path, log
 from tx_data.sources import resolve_source
 
@@ -21,7 +23,7 @@ def build_one(build: str) -> pl.DataFrame:
     src = resolve_source(table)
     raw = pl.read_csv(src, separator="\t", has_header=False, new_columns=["chrom", "len"],
                       schema_overrides={"chrom": pl.String, "len": pl.Int64})
-    df = (raw.with_columns(pl.col("chrom").str.replace(r"^chr", "").alias("chr"))
+    df = (raw.with_columns(canonical_chr_expr("chrom").alias("chr"))
              .filter(pl.col("chr").is_in(PRIMARY)).select("chr", "len"))
     if sorted(df["chr"]) != sorted(PRIMARY) or df["chr"].is_duplicated().any():
         raise ValueError(f"{src}: expected exactly the primary chromosomes {PRIMARY}")

@@ -166,6 +166,29 @@ def _combined_issues(data_dir: Path, failures: dict[str, dict[str, str]]) -> pl.
     return df
 
 
+CHR_COLUMNS = ("chr", "chromosome", "segment_chr", "chr_hg19", "chr_hg38")
+
+
+def _chromosome_audit(data_dir: Path) -> list[str]:
+    """Every chromosome column (and `segment`'s chromosome part) in every built table must be canonical
+    (1-22, X, Y, MT; Piotr, 2026-12-02). Returns report lines for any table that isn't."""
+    from tx_data.normalize import CANONICAL_CHR_RE
+
+    out = []
+    for p in sorted(data_dir.glob("*.parquet")):
+        cols = pl.read_parquet_schema(p)
+        for c in [c for c in cols if c in CHR_COLUMNS or c == "segment"]:
+            e = pl.col(c).cast(pl.Utf8)
+            if c == "segment":
+                e = e.str.split("_").list.first()
+            vals = pl.read_parquet(p, columns=[c]).select(e.alias("v")).drop_nulls().unique()
+            bad = vals.filter(~pl.col("v").str.contains(CANONICAL_CHR_RE))["v"].sort().to_list()
+            if bad:
+                out.append(f"  {p.stem:<28} {c:<12} {len(bad)} non-canonical: {', '.join(map(str, bad[:8]))}"
+                           + (" ..." if len(bad) > 8 else ""))
+    return out
+
+
 def _write_report(
     data_dir: Path,
     manifest: dict,
@@ -223,6 +246,12 @@ def _write_report(
             lines.append(f"    {g.height:>4}  {reason[:140]}")
     else:
         lines.append("Tumour issues: none")
+
+    chr_bad = _chromosome_audit(data_dir)
+    lines.append("")
+    lines.append("Chromosome names: all canonical (1-22, X, Y, MT)" if not chr_bad
+                 else f"Chromosome names: NON-CANONICAL values in {len(chr_bad)} column(s):")
+    lines.extend(chr_bad)
 
     report_path = data_dir / "_build_report.txt"
     report_path.write_text("\n".join(lines) + "\n")

@@ -31,6 +31,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from tx_data.normalize import canonical_chr_expr
+
 from tx_data import wgs_samples
 from tx_data.builds._base import Issues, canonical_output_path, log
 from tx_data.builds._wgs_tumour_files import r_int
@@ -87,7 +89,7 @@ def _read_one(label: str, path, msai_adjusted: bool) -> pl.DataFrame:
     return df.select(
         pl.lit(label).alias("wgs_tumour_label"),
         pl.col("SAMPLE").alias("sample"),
-        pl.col("CHR").str.replace(r"^chr", "").alias("chr"),
+        canonical_chr_expr("CHR").alias("chr"),
         pl.col("STARTPOS").cast(pl.Int64).alias("start"),
         pl.col("ENDPOS").cast(pl.Int64).alias("end"),
         pl.col(major_col).cast(pl.Float64).alias("cn_major"),

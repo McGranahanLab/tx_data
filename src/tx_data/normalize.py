@@ -81,33 +81,55 @@ def canonical_clone_expr(col: str) -> pl.Expr:
     )
 
 
-def canonical_chr(value) -> str | None:
-    """Strip a leading ``chr`` prefix and coerce to string.
+# Canonical chromosome names in every tx_data table (Piotr, 2026-12-02: sanitising chromosome names is
+# tx_data's job; sex chromosomes included): 1-22, X, Y, MT. No `chr` prefix, upper case, no leading zeros.
+# Numeric sex-chromosome codes (PLINK / some CN callers) map 23 -> X, 24 -> Y; M -> MT.
+CANONICAL_CHR_RE = r"^(?:[1-9]|1[0-9]|2[0-2]|X|Y|MT)$"
+_CHR_ALIASES = {"23": "X", "24": "Y", "M": "MT"}
+# Sort order for canonical names (1..22, X, Y, MT).
+CHR_ORDER = {str(i): i for i in range(1, 23)} | {"X": 23, "Y": 24, "MT": 25}
 
-    Accepts int (``17``), string (``"chr17"``, ``"17"``, ``"X"``), or None.
-    Returns None for null. `MT` and `chrM` both collapse to `MT`.
-    """
+
+def canonical_chr(value) -> str | None:
+    """Canonical chromosome name: strip a ``chr`` prefix (any case), upper-case, drop leading zeros,
+    23 -> X, 24 -> Y, M -> MT. Accepts int (``17``), float (``17.0``), string (``"chr17"``, ``"x"``)
+    or None. Returns None for null. Other names (e.g. ``GL000192.1``) are returned cleaned but are not
+    canonical; `is_canonical_chr` tells them apart."""
     if value is None:
         return None
-    if isinstance(value, float) and math.isnan(value):
-        return None
-    s = str(value)
-    if s.startswith("chr"):
+    if isinstance(value, float):
+        if math.isnan(value):
+            return None
+        if value.is_integer():
+            value = int(value)
+    s = str(value).strip()
+    if s[:3].lower() == "chr":
         s = s[3:]
-    if s == "M":
-        s = "MT"
-    return s
+    s = s.upper()
+    if s.isdigit():
+        s = str(int(s))
+    return _CHR_ALIASES.get(s, s)
 
 
-def canonical_chr_expr(col: str) -> pl.Expr:
-    """Polars expression version — vectorised prefix strip + ``M`` → ``MT``."""
-    return (
-        pl.col(col)
-        .cast(pl.Utf8)
-        .str.strip_prefix("chr")
-        .replace({"M": "MT"})
-        .alias(col)
-    )
+def is_canonical_chr(value) -> bool:
+    import re
+
+    return value is not None and re.match(CANONICAL_CHR_RE, str(value)) is not None
+
+
+def canonical_chr_expr(col: str | pl.Expr) -> pl.Expr:
+    """Polars expression version of `canonical_chr` (keeps the column name when given a name)."""
+    e = pl.col(col) if isinstance(col, str) else col
+    out = (e.cast(pl.Utf8).str.strip_chars().str.replace(r"^(?i)chr", "").str.to_uppercase()
+           .str.replace(r"^0+(\d)", "$1").replace(_CHR_ALIASES))
+    return out.alias(col) if isinstance(col, str) else out
+
+
+def canonical_segment_expr(col: str = "segment") -> pl.Expr:
+    """`<chr>_<start>_<end>` with the chromosome part made canonical (`chrX_1_10` -> `X_1_10`)."""
+    parts = pl.col(col).cast(pl.Utf8).str.splitn("_", 2)
+    return pl.concat_str([canonical_chr_expr(parts.struct.field("field_0")), parts.struct.field("field_1")],
+                         separator="_").alias(col)
 
 
 def patient_from_tumour_id(tumour_id: str) -> str:

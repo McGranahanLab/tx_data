@@ -23,6 +23,7 @@ import polars as pl
 
 from tx_data.builds._base import canonical_output_path, log
 from tx_data.builds.alpaca_wgd_ratios import SCHEMA as RATIO_SCHEMA
+from tx_data.normalize import canonical_chr_expr, canonical_segment_expr
 from tx_data.sources import resolve_source
 
 TABLE = "alpaca_corrected"
@@ -43,6 +44,7 @@ def read_corrected(path) -> pl.DataFrame:
     if missing:
         raise ValueError(f"{path}: missing columns {missing}")
     df = df.select(pl.col(c).cast(t, strict=True) for c, t in SCHEMA.items())
+    df = df.with_columns(canonical_segment_expr("segment"), canonical_chr_expr("segment_chr"))
     bad = df.filter(~pl.col("corrected") & ((pl.col("pred_CN_A") != pl.col("pred_CN_A_original"))
                                             | (pl.col("pred_CN_B") != pl.col("pred_CN_B_original"))))
     if bad.height:

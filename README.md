@@ -34,6 +34,14 @@ For hg38, change those two lines. tx_data no longer reads the `tracerx_842/ALPAC
 (they are to point at tx_data). Every tumour with CONIPHER output but no ALPACA result is listed in the build
 report and `data/build_issues.tsv` (severity `missing`); see `src/tx_data/builds/alpaca_coverage.py`.
 
+## Chromosome names
+
+tx_data sanitises every chromosome it ingests (Piotr, 2026-12-02): canonical names are `1`–`22`, `X`, `Y`, `MT`,
+with no `chr` prefix (any case), upper case and no leading zeros. Numeric sex codes map `23` → `X` and `24` → `Y`,
+and `M` → `MT`. This covers the `chr` / `chromosome` / `segment_chr` columns and the chromosome part of `segment`
+(`chrX_1_10` → `X_1_10`). Use `tx_data.normalize.canonical_chr_expr` / `canonical_segment_expr` in new builders.
+The build report ends with a chromosome audit that lists any non-canonical value left in a built table.
+
 ## Path abstraction
 
 Code never hardcodes `/nemo`. Every source root in `catalog/_sources.yml` is
