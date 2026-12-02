@@ -1,0 +1,70 @@
+name: alpaca_ccd_corrected
+cohort: wes   # TRACERx WES (multi-region exome) cohort (see _sources.yml cohorts)
+description: |
+  ALPACA's clone copy number diversity (CCD) per tumour, on the post-hoc corrected copy number
+  (`alpaca_corrected`). CCD = the largest Euclidean distance between two clones' allele-specific copy
+  number vectors (pred_CN_A then pred_CN_B over all segments, sorted by chromosome and start; not
+  length-weighted). Computed by darwins_analysis `alpaca_post_hoc_correction` (`apc/ccd.py`, a port of
+  ALPACA-model `calculate_ccd`, matching it to 1e-9), run as the last part of the WGD pipeline's
+  `correct` step (Piotr, 2026-12-02). `ccd_original` is the same score on ALPACA's uncorrected copy number.
+
+provenance:
+  cohort: TRACERx 842 (Tx842)
+  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/lungTx/Tx842/release/tracerx_842/ALPACA/output/post_hoc_corrected/ccd_corrected.tsv
+  hpc_source_status: |
+    Mock layout. The real location is the correction run's --out dir, passed at build time
+    (--source-dir or TX_ALPACA_CORRECTED_DIR), as for alpaca_corrected.
+  format_on_source: tab-separated, header row, NA for null
+  received: 2026-12-02
+  received_via: darwins_analysis alpaca_post_hoc_correction (ccd_corrected.tsv)
+  canonical_format: Parquet (after build script)
+  pipeline: "ALPACA → WGD pipeline (PGDD, WGD calls) → post-hoc correction → CCD"
+
+primary_key:
+  - tumour_id
+
+grain: one row per tumour the correction ran on
+
+genome_build: hg19
+
+joins:
+  alpaca_corrected:
+    on:
+      - "alpaca_ccd_corrected.tumour_id = alpaca_corrected.tumour_id"
+  wgd_calls:
+    on:
+      - "alpaca_ccd_corrected.tumour_id = wgd_calls.tumour_id"
+
+columns:
+  tumour_id:
+    type: string
+    description: Canonical tumour ID (`LTX0001-Tumour1`).
+    nullable: false
+  n_clones:
+    type: integer
+    description: Number of ALPACA clones in the tumour.
+    nullable: false
+  ccd:
+    type: float
+    description: CCD on the corrected copy number. 0 for a single-clone tumour.
+    nullable: false
+  ccd_original:
+    type: float
+    description: CCD on ALPACA's original (uncorrected) copy number.
+    nullable: false
+  ccd_delta:
+    type: float
+    description: ccd - ccd_original. Non-zero only for tumours the correction changed.
+    nullable: false
+  tumour_corrected:
+    type: boolean
+    description: True if the correction changed any of the tumour's copy numbers.
+    nullable: false
+  most_different_clone_1:
+    type: string
+    description: First clone of the most different pair (corrected data; first maximal pair, as ALPACA). Null for one clone.
+    nullable: true
+  most_different_clone_2:
+    type: string
+    description: Second clone of that pair. Null for one clone.
+    nullable: true

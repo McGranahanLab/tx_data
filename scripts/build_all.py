@@ -35,6 +35,7 @@ TABLES = (
     "alpaca_wgd_ratios",
     # alpaca_corrected emits TWO parquets (alpaca_corrected, alpaca_wgd_ratios_corrected)
     "alpaca_corrected",
+    "alpaca_ccd_corrected",   # CCD on the corrected CN; same location as alpaca_corrected
     "kallisto",
     "clone_proportions",
     # id_crosswalk must come before clone_info / seeding_table — the latter
@@ -81,6 +82,7 @@ TABLES = (
     "wgs_wgd_calls",
     # WGS ALPACA correction (WGD_pipeline WGS run, correct step); TX_WGS_ALPACA_CORRECTED_DIR (else the mock)
     "wgs_alpaca_corrected",
+    "wgs_alpaca_ccd_corrected",
 )
 
 # Extra parquet names a builder may emit in addition to `<table>.parquet`.

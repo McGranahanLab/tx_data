@@ -2,6 +2,7 @@
 
 from tx_data.builds import (
     alpaca,
+    alpaca_ccd_corrected,
     alpaca_corrected,
     alpaca_wgd_ratios,
     alphamissense,
@@ -47,6 +48,7 @@ __all__ = [
     "alpaca",
     "alpaca_wgd_ratios",
     "alpaca_corrected",
+    "alpaca_ccd_corrected",
     "kallisto",
     "clone_proportions",
     "conipher_mutations",
@@ -85,6 +87,7 @@ BUILDERS = {
     "alpaca": alpaca.build,
     "alpaca_wgd_ratios": alpaca_wgd_ratios.build,
     "alpaca_corrected": alpaca_corrected.build,
+    "alpaca_ccd_corrected": alpaca_ccd_corrected.build,
     "kallisto": kallisto.build,
     "clone_proportions": clone_proportions.build,
     "conipher_mutations": conipher_mutations.build,
@@ -114,4 +117,5 @@ BUILDERS = {
     "chr_table": chr_table.build,
     "wgs_wgd_calls": wgs_wgd_calls.build,
     "wgs_alpaca_corrected": alpaca_corrected.build_wgs,
+    "wgs_alpaca_ccd_corrected": alpaca_ccd_corrected.build_wgs,
 }
