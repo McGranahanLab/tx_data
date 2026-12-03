@@ -189,6 +189,18 @@ sources:
       wgd_calls directly (canonical `LTX0001-Tumour1`, string `clone1`).
       Segment field is `<chr>_<start>_<end>` — parsed by the loader.
 
+  alpaca_ci_modified_report:
+    cohort: wes
+    source_root: alpaca_wes_output
+    relative_path: reports/ci_modified_report.csv
+    format: csv
+    header: true
+    received: 2026-12-03
+    received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+    notes: |
+      Cohort-wide ALPACA report of confidence intervals widened to a minimum width before fitting (tumour_id,
+      segment, affected_sample, affected_allele, min_ci, timestamp, source_file). Real header TO CONFIRM.
+
   alpaca_wgd_ratios:
     cohort: wes
     source_root: alpaca_wes_output

@@ -52,6 +52,24 @@ def main() -> None:
         (tdir / "ci_table.csv").write_text("\n".join(ci) + "\n")
         n += 1
     print(f"wrote ALPACA_input_table.csv for {n} WES mock tumours under {ALPACA_IN}")
+    write_ci_modified_report(cn)
+
+
+def write_ci_modified_report(cn: dict) -> None:
+    """`<alpaca_wes_output>/reports/ci_modified_report.csv` (alpaca_ci_modified_report, 2026-12-03): the first
+    segment of every other mock tumour, first sample of its cp_table, allele A widened to min_ci 1.2."""
+    rows = ["tumour_id,segment,affected_sample,affected_allele,min_ci,timestamp,source_file"]
+    for i, tdir in enumerate(sorted(d for d in ALPACA_IN.iterdir() if (d / "cp_table.csv").is_file())):
+        if i % 2 or tdir.name not in cn:
+            continue
+        with open(tdir / "cp_table.csv") as fh:
+            sample = next(csv.reader(fh))[0]
+        seg = sorted(cn[tdir.name])[0]
+        rows.append(f"{tdir.name},{seg},{sample},A,1.2,2026-12-03T00:00:00,mock")
+    out = ALPACA_OUT / "reports" / "ci_modified_report.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(rows) + "\n")
+    print(f"wrote {out} ({len(rows) - 1} rows)")
 
 
 if __name__ == "__main__":
