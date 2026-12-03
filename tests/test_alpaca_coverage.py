@@ -25,13 +25,15 @@ def test_missing_tumours_reported_with_side(tmp_path, monkeypatch):
         _write(tmp_path, t, ["T1", "T2"])
     _write(tmp_path, "alpaca", ["T1"])                                   # T2: input but no output
     _write(tmp_path, "alpaca_wgd_ratios", ["T1"])
+    _write(tmp_path, "alpaca_all_solutions", ["T1"])
+    _write(tmp_path, "alpaca_elbow", ["T1"])
     issues.mkdir()
     pl.DataFrame({"table": ["alpaca"], "tumour_id": ["T2"], "severity": ["skipped"], "reason": ["unreadable"],
                   "path": [""]}).write_csv(issues / "alpaca.tsv", separator="\t")
 
     counts = cov.check(tmp_path)
     assert counts == {"clone_proportions": 1, "msai_segments": 1, "alpaca_ci": 1, "alpaca_trees": 1, "alpaca": 1,
-                      "alpaca_wgd_ratios": 2}
+                      "alpaca_wgd_ratios": 2, "alpaca_all_solutions": 2, "alpaca_elbow": 2}
     a = pl.read_csv(issues / "alpaca.tsv", separator="\t")
     assert a.filter(pl.col("severity") == "missing")["tumour_id"].to_list() == ["T3"]   # T2 already skipped
     w = pl.read_csv(issues / "alpaca_wgd_ratios.tsv", separator="\t").sort("tumour_id")

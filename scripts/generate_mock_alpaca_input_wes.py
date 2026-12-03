@@ -53,6 +53,32 @@ def main() -> None:
         n += 1
     print(f"wrote ALPACA_input_table.csv for {n} WES mock tumours under {ALPACA_IN}")
     write_ci_modified_report(cn)
+    write_all_solutions(cn)
+
+
+def write_all_solutions(cn: dict) -> None:
+    """`<alpaca_wes_output>/all_solutions/<t>/all_solutions/{all_<t>.csv, <t>_elbow_table.csv}` (alpaca_all_solutions,
+    alpaca_elbow; 2026-12-03). Two complexities per segment: the ALPACA output (selected, D 0.62) and a worse
+    alternative with allele A one higher in every non-first clone (D 1.85)."""
+    n = 0
+    for t in sorted(cn):
+        d = ALPACA_OUT / "all_solutions" / t / "all_solutions"
+        d.mkdir(parents=True, exist_ok=True)
+        sol = ["clone,pred_CN_A,pred_CN_B,allowed_complexity,tumour_id,segment"]
+        elbow = ["segment,allowed_complexity,D_score,selected_by_s_type"]
+        for seg in sorted(cn[t]):
+            clones = sorted(cn[t][seg], key=lambda c: int(c.removeprefix("clone")) if c.startswith("clone") else 0)
+            for i, c in enumerate(clones):
+                a, b = cn[t][seg][c]
+                sol.append(f"{c},{a + (1 if i else 0)},{b},4,{t},{seg}")
+            for c in clones:
+                a, b = cn[t][seg][c]
+                sol.append(f"{c},{a},{b},6,{t},{seg}")
+            elbow += [f"{seg},4,1.85,", f"{seg},6,0.62,6"]
+        (d / f"all_{t}.csv").write_text("\n".join(sol) + "\n")
+        (d / f"{t}_elbow_table.csv").write_text("\n".join(elbow) + "\n")
+        n += 1
+    print(f"wrote all_solutions + elbow tables for {n} WES mock tumours under {ALPACA_OUT / 'all_solutions'}")
 
 
 def write_ci_modified_report(cn: dict) -> None:
