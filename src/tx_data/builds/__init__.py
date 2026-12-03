@@ -3,6 +3,7 @@
 from tx_data.builds import (
     alpaca,
     alpaca_ci,
+    alpaca_ci_modified_report,
     alpaca_ccd_corrected,
     alpaca_corrected,
     alpaca_wgd_ratios,
@@ -57,6 +58,7 @@ __all__ = [
     "conipher_cluster_info",
     "msai_segments",
     "alpaca_ci",
+    "alpaca_ci_modified_report",
     "id_crosswalk",
     "clone_info",
     "seeding_table",
@@ -97,6 +99,7 @@ BUILDERS = {
     "conipher_cluster_info": conipher_cluster_info.build,
     "msai_segments": msai_segments.build,
     "alpaca_ci": alpaca_ci.build,
+    "alpaca_ci_modified_report": alpaca_ci_modified_report.build,
     "id_crosswalk": id_crosswalk.build,
     "clone_info": clone_info.build,
     "seeding_table": seeding_table.build,

@@ -1,0 +1,60 @@
+# Catalog: alpaca_ci_modified_report (WES). Added 2026-12-03 for the TX viewer Segment view (plan txviewer-tx_data T8c).
+name: alpaca_ci_modified_report
+cohort: wes
+description: ALPACA's cohort-wide report of confidence intervals it widened to a minimum width (`min_ci`) before
+  fitting, one row per (tumour, segment, sample, allele). The TX viewer's Segment view applies these widenings
+  when drawing the intervals from `alpaca_ci`.
+provenance:
+  cohort: TRACERx 842 (WES)
+  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run/reports/ci_modified_report.csv
+  format_on_source: CSV, header row, one file per run (tumour_id, segment, affected_sample, affected_allele, min_ci, timestamp, source_file)
+  received: '2026-12-03'
+  received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+  canonical_format: Parquet (after build script)
+  consumer: TX viewer Segment view (segment fit)
+primary_key:
+- tumour_id
+- segment
+- affected_sample
+- affected_allele
+grain: one row per widened interval (WES tumour x segment x sample x allele)
+genome_build: hg19
+columns:
+- name: tumour_id
+  type: VARCHAR
+  description: Canonical tumour ID (`LTX0001-Tumour1`).
+  null_semantics: not_applicable
+  derived: false
+- name: segment
+  type: VARCHAR
+  description: ALPACA segment id `<chr>_<start>_<end>`, verbatim (joins alpaca_ci.segment).
+  null_semantics: not_applicable
+  derived: false
+- name: affected_sample
+  type: VARCHAR
+  description: Sample whose interval was widened, dash form as in alpaca_ci.sample; empty = every sample of the segment.
+  null_semantics: missing_on_source
+  derived: false
+- name: affected_allele
+  type: VARCHAR
+  description: A or B; empty = both alleles.
+  null_semantics: missing_on_source
+  derived: false
+- name: min_ci
+  type: DOUBLE
+  description: Minimum interval width applied (copy number units), centred on the original interval midpoint.
+  null_semantics: missing_on_source
+  derived: false
+- name: timestamp
+  type: VARCHAR
+  description: Source `timestamp`, verbatim.
+  null_semantics: missing_on_source
+  derived: false
+- name: source_file
+  type: VARCHAR
+  description: Source `source_file`, verbatim.
+  null_semantics: missing_on_source
+  derived: false
+open_questions:
+- Real header not seen yet; assumed the viewer mock's. The build fails with the actual columns if the required ones differ.
+- Does the ALPACA run always write this report (empty when nothing was widened)? A missing file currently gives an empty table.
