@@ -57,6 +57,8 @@ TABLES = (
     "msai_segments",
     "alpaca_ci",              # ALPACA input ci_table.csv (TX viewer Segment view, 2026-12-03)
     "alpaca_ci_modified_report",  # ALPACA output reports/ci_modified_report.csv (TX viewer, 2026-12-03)
+    "alpaca_all_solutions",   # ALPACA output all_solutions/<t>/all_solutions/all_<t>.csv (TX viewer, 2026-12-03)
+    "alpaca_elbow",           # ... and <t>_elbow_table.csv next to it
     "purity_ploidy",
     # ---- WGS cohort ----
     # Inventory first: the other WGS builds discover tumours and samples from it.

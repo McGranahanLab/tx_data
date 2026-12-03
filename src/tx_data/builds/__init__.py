@@ -2,6 +2,7 @@
 
 from tx_data.builds import (
     alpaca,
+    alpaca_all_solutions,
     alpaca_ci,
     alpaca_ci_modified_report,
     alpaca_ccd_corrected,
@@ -59,6 +60,8 @@ __all__ = [
     "msai_segments",
     "alpaca_ci",
     "alpaca_ci_modified_report",
+    "alpaca_all_solutions",
+    "alpaca_elbow",
     "id_crosswalk",
     "clone_info",
     "seeding_table",
@@ -100,6 +103,8 @@ BUILDERS = {
     "msai_segments": msai_segments.build,
     "alpaca_ci": alpaca_ci.build,
     "alpaca_ci_modified_report": alpaca_ci_modified_report.build,
+    "alpaca_all_solutions": alpaca_all_solutions.build,
+    "alpaca_elbow": alpaca_all_solutions.build_elbow,
     "id_crosswalk": id_crosswalk.build,
     "clone_info": clone_info.build,
     "seeding_table": seeding_table.build,

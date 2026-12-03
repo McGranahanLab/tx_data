@@ -1,0 +1,48 @@
+# Catalog: alpaca_elbow (WES). Added 2026-12-03 for the TX viewer Segment view (plan txviewer-tx_data T8d).
+name: alpaca_elbow
+cohort: wes
+description: ALPACA elbow table per tumour and segment, the D score of the best solution at each allowed complexity and
+  the complexity ALPACA selected. The TX viewer's Segment view plots it as the elbow curve.
+provenance:
+  cohort: TRACERx 842 (WES)
+  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run/all_solutions/<tumour_id>/all_solutions/<tumour_id>_elbow_table.csv
+  format_on_source: CSV, header row, one per tumour (segment, allowed_complexity, D_score, selected_by_s_type)
+  received: '2026-12-03'
+  received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+  canonical_format: Parquet (after build script)
+  consumer: TX viewer Segment view (elbow plot, default complexity)
+primary_key:
+- tumour_id
+- segment
+- allowed_complexity
+grain: one row per (WES tumour x segment x allowed complexity)
+genome_build: hg19
+columns:
+- name: tumour_id
+  type: VARCHAR
+  description: Canonical tumour ID (`LTX0001-Tumour1`), the folder name; a tumour_id column in the file must agree.
+  null_semantics: not_applicable
+  derived: true
+- name: segment
+  type: VARCHAR
+  description: ALPACA segment id `<chr>_<start>_<end>`, verbatim.
+  null_semantics: not_applicable
+  derived: false
+- name: allowed_complexity
+  type: BIGINT
+  description: Complexity limit.
+  null_semantics: not_applicable
+  derived: false
+- name: D_score
+  type: DOUBLE
+  description: D score (distance between observed and reconstructed sample copy number) of the best solution at this complexity.
+  null_semantics: missing_on_source
+  derived: false
+- name: selected_by_s_type
+  type: BIGINT
+  description: The complexity ALPACA selected for the segment, on the selected row(s); null elsewhere (source leaves it empty).
+  null_semantics: not_applicable
+  derived: false
+open_questions:
+- Real header not seen yet; assumed the viewer mock's (segment, allowed_complexity, D_score, selected_by_s_type).
+- Is selected_by_s_type set on one row per segment or on every row? The viewer takes the first non-null value per segment.

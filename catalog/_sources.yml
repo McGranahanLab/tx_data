@@ -201,6 +201,36 @@ sources:
       Cohort-wide ALPACA report of confidence intervals widened to a minimum width before fitting (tumour_id,
       segment, affected_sample, affected_allele, min_ci, timestamp, source_file). Real header TO CONFIRM.
 
+  alpaca_all_solutions:
+    cohort: wes
+    source_root: alpaca_wes_output
+    relative_path_pattern: "all_solutions/{tumour_id}/all_solutions/all_{tumour_id}.csv"
+    format: csv
+    header: true
+    per_tumour: true
+    per_tumour_layout: nested        # <alpaca_wes_output>/all_solutions/<tumour_id>/all_solutions/
+    tumour_id_form: "LTX0001-Tumour1"
+    received: 2026-12-03
+    received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+    notes: |
+      Every candidate ALPACA solution per segment and allowed complexity (clone, pred_CN_A, pred_CN_B,
+      allowed_complexity, tumour_id, segment). Real header TO CONFIRM.
+
+  alpaca_elbow:
+    cohort: wes
+    source_root: alpaca_wes_output
+    relative_path_pattern: "all_solutions/{tumour_id}/all_solutions/{tumour_id}_elbow_table.csv"
+    format: csv
+    header: true
+    per_tumour: true
+    per_tumour_layout: nested
+    tumour_id_form: "LTX0001-Tumour1"
+    received: 2026-12-03
+    received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+    notes: |
+      ALPACA elbow table per tumour (segment, allowed_complexity, D_score, selected_by_s_type): D score of the
+      best solution at each complexity, and the complexity ALPACA selected. Real header TO CONFIRM.
+
   alpaca_wgd_ratios:
     cohort: wes
     source_root: alpaca_wes_output

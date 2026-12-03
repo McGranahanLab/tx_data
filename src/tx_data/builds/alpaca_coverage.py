@@ -28,6 +28,8 @@ ALPACA_TABLES = {
     "alpaca_trees": "input",
     "alpaca": "output",
     "alpaca_wgd_ratios": "output",
+    "alpaca_all_solutions": "output",
+    "alpaca_elbow": "output",
 }
 
 

@@ -1,0 +1,54 @@
+# Catalog: alpaca_all_solutions (WES). Added 2026-12-03 for the TX viewer Segment view (plan txviewer-tx_data T8d).
+name: alpaca_all_solutions
+cohort: wes
+description: Every candidate ALPACA solution per tumour, segment and allowed complexity (clone copy numbers). The
+  final solution in `alpaca` is one of these; the TX viewer's Segment view lets the user show the fit at another
+  complexity.
+provenance:
+  cohort: TRACERx 842 (WES)
+  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run/all_solutions/<tumour_id>/all_solutions/all_<tumour_id>.csv
+  format_on_source: CSV, header row, one per tumour (clone, pred_CN_A, pred_CN_B, allowed_complexity, tumour_id, segment)
+  received: '2026-12-03'
+  received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+  canonical_format: Parquet (after build script)
+  consumer: TX viewer Segment view (complexity selector, segment fit)
+primary_key:
+- tumour_id
+- segment
+- allowed_complexity
+- clone
+grain: one row per (WES tumour x segment x allowed complexity x clone)
+genome_build: hg19
+columns:
+- name: tumour_id
+  type: VARCHAR
+  description: Canonical tumour ID (`LTX0001-Tumour1`), the folder name; the file's tumour_id must agree.
+  null_semantics: not_applicable
+  derived: true
+- name: segment
+  type: VARCHAR
+  description: ALPACA segment id `<chr>_<start>_<end>`, verbatim (joins alpaca.segment).
+  null_semantics: not_applicable
+  derived: false
+- name: allowed_complexity
+  type: BIGINT
+  description: Complexity limit of this candidate solution.
+  null_semantics: not_applicable
+  derived: false
+- name: clone
+  type: VARCHAR
+  description: Clone id (`clone1`), as in alpaca.clone.
+  null_semantics: not_applicable
+  derived: false
+- name: pred_CN_A
+  type: BIGINT
+  description: Integer copy number of allele A in this clone in this candidate solution.
+  null_semantics: missing_on_source
+  derived: false
+- name: pred_CN_B
+  type: BIGINT
+  description: Integer copy number of allele B.
+  null_semantics: missing_on_source
+  derived: false
+open_questions:
+- Real header not seen yet; assumed the viewer mock's. The build fails with the actual columns if the required ones differ.
