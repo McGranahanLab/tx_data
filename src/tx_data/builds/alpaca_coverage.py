@@ -24,6 +24,7 @@ CONIPHER_TABLES = ("conipher_mutations", "conipher_tree_edges", "conipher_cluste
 ALPACA_TABLES = {
     "clone_proportions": "input",
     "msai_segments": "input",
+    "alpaca_ci": "input",
     "alpaca_trees": "input",
     "alpaca": "output",
     "alpaca_wgd_ratios": "output",
