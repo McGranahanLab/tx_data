@@ -1,0 +1,62 @@
+# Catalog: tx_viewer_static (WES). Added 2026-12-03 (plan txviewer-tx_data T8a; Piotr 2026-12-02: copy the PDFs into tx_data).
+name: tx_viewer_static
+cohort: wes
+description: Index of the WES PDFs the TX viewer shows (CONIPHER mutation copy number plot, tree plot, ASCAT all-solutions per sample), copied into data/tx_viewer_static/wes/ by the opt-in `--with-viewer-static` build step.
+provenance:
+  hpc_source_pattern: /nemo/project/proj-tracerx-lung/tracerx/_RELEASE/release_tx842/<patient_id>/{mutation_clusters,mutation_trees,ascat/combined_qc}/...pdf
+  format_on_source: PDF files (patterns in catalog/_sources.yml `tx_viewer_static`)
+  received: '2026-12-03'
+  received_via: TX viewer config.yaml pdf_patterns
+  canonical_format: Parquet index + copied files under data/tx_viewer_static/ (gitignored, like data/)
+  consumer: TX viewer PDF cards
+  opt_in: built only by `scripts/build_all.py --with-viewer-static` (pixi task build-viewer-static); the manifest's
+    `viewer_static.ran` says whether this build ran it. An older index and copies stay in place otherwise.
+primary_key:
+- tumour_id
+- kind
+- sample_name_hash
+grain: one row per copied file
+columns:
+- name: tumour_id
+  type: VARCHAR
+  description: Canonical tumour ID (`LTX0001-Tumour1`), a tumour with CONIPHER output in this build.
+  null_semantics: not_applicable
+  derived: true
+- name: sample_name_hash
+  type: VARCHAR
+  description: Sample of an `ascat_all_solutions` PDF (dash form, as clone_proportions.sample_id); null for per-tumour PDFs.
+  null_semantics: not_applicable
+  derived: true
+- name: kind
+  type: VARCHAR
+  description: "`mutation_copynumber`, `tree_plot` or `ascat_all_solutions`."
+  null_semantics: not_applicable
+  derived: true
+- name: static_path
+  type: VARCHAR
+  description: Path of the copy relative to data/tx_viewer_static/ (`<cohort>/<tumour_id>/<kind>[/<sample>]/<file>`).
+  null_semantics: not_applicable
+  derived: true
+- name: source_path
+  type: VARCHAR
+  description: The Nemo file that was copied.
+  null_semantics: not_applicable
+  derived: true
+- name: mtime_utc
+  type: VARCHAR
+  description: Source modification time (ISO 8601, UTC); the copy keeps it.
+  null_semantics: not_applicable
+  derived: true
+- name: size_bytes
+  type: BIGINT
+  description: File size in bytes.
+  null_semantics: not_applicable
+  derived: true
+- name: sha256
+  type: VARCHAR
+  description: SHA-256 of the copy (reused from the previous run when size and mtime are unchanged).
+  null_semantics: not_applicable
+  derived: true
+open_questions:
+- Tumours come from the CONIPHER tables; PDFs of tumours without CONIPHER output are not copied.
+- Copies whose Nemo source disappears are left on disk and dropped from the index; clean-up policy to agree.

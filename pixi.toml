@@ -18,8 +18,10 @@ tx_data = { path = ".", editable = true }
 pyliftover = ">=0.4"
 
 [tasks]
-mocks    = "python scripts/generate_mocks.py && python scripts/generate_mocks_wgs.py && python scripts/generate_mocks_conipher_wes.py && python scripts/generate_mock_alpaca_input_wes.py"
+mocks    = "python scripts/generate_mocks.py && python scripts/generate_mocks_wgs.py && python scripts/generate_mocks_conipher_wes.py && python scripts/generate_mock_alpaca_input_wes.py && python scripts/generate_mock_viewer_pdfs.py"
 build    = "python scripts/build_all.py"
+# build + copy the TX viewer's PDFs into data/tx_viewer_static/ (what the daily Nemo cron runs)
+build-viewer-static = "python scripts/build_all.py --with-viewer-static"
 test     = "pytest tests/ -q"
 liftover = "python scripts/liftover_muttable.py"
 all      = { depends-on = ["mocks", "build", "test"] }

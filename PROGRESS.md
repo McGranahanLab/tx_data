@@ -221,3 +221,4 @@ scripts/
 - **Downstream project**: `../mut_essential_wgd/` (see its own PROGRESS.md).
 - **Analysis plan**: `../mut_essential_wgd/notes/analysis_plan.md`.
 - **Deferred items**: `../mut_essential_wgd/notes/TODO.md`.
+| tx_viewer_static / wgs_tx_viewer_static (2026-12-03): opt-in `build_all.py --with-viewer-static` copies the TX viewer PDFs (mutation copy number, tree plot, WES ASCAT all-solutions) into data/tx_viewer_static/ and indexes them (source path, mtime, size, sha256); incremental; manifest `viewer_static` | ✅ mock (placeholder PDFs, deliberate gaps); WGS CONIPHER PDF run TO CONFIRM | `src/tx_data/builds/tx_viewer_static.py`, `scripts/generate_mock_viewer_pdfs.py`, `catalog/tx_viewer_static.yml`, `catalog/wgs_tx_viewer_static.yml`, `tests/test_tx_viewer_static.py` |

@@ -80,6 +80,9 @@ alt_source_roots:
   # (/camp/project/... is the same storage as /nemo/project/...; tx_data uses the /nemo form.)
   alpaca_wes_input: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_input/tx842/default_run
   alpaca_wes_output: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run
+  # WGS CONIPHER plots the TX viewer showed (its config.yaml until 2026-12-03): <tumour_id>/*.pdf. TO CONFIRM: is this
+  # the run to show, or conipher_wgs (the WGD pipeline's run, which may have no PDFs)?
+  conipher_wgs_pdfs: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/CONIPHERwgs/output
 
 sources:
   muttable:
@@ -739,3 +742,28 @@ sources:
       the quality cut-off), QC columns, qc_failed / no_alpaca_tree rows with NA calls. The mock is that
       pipeline's run on this repo's WGS mock cohort (config.sandbox.toml, WGS PGDD settings).
 
+  # ---- TX viewer static files (opt-in step: build_all.py --with-viewer-static; 2026-12-03) ----
+  tx_viewer_static:
+    cohort: wes
+    source_root: tx842_release
+    relative_path_pattern_mutation_copynumber: "{patient_id}/mutation_clusters/tumour_{tumour_n}/{patient_id}_{tumour_n}_pyclone_cluster_assignment_copynumber_clean.pdf"
+    relative_path_pattern_tree_plot: "{patient_id}/mutation_trees/tumour_{tumour_n}/pytree_and_bar.pdf"
+    relative_path_pattern_ascat_all_solutions: "{patient_id}/ascat/combined_qc/{sample_name_hash}/{sample_name_hash}.subclonal.mutcpn.AllSolutions.pdf"
+    format: pdf
+    per_tumour: true
+    received: 2026-12-03
+    received_via: TX viewer config.yaml pdf_patterns (Piotr, 2026-12-02 - copy the PDFs into tx_data)
+    notes: |
+      PDFs the TX viewer shows, copied into data/tx_viewer_static/wes/ by src/tx_data/builds/tx_viewer_static.py.
+
+  wgs_tx_viewer_static:
+    cohort: wgs
+    source_root: conipher_wgs_pdfs
+    relative_path_pattern_mutation_copynumber: "{tumour_id}/{tumour_id}_pyclone_cluster_assignment_copynumber_clean.pdf"
+    relative_path_pattern_tree_plot: "{tumour_id}/pytree_and_bar.pdf"
+    format: pdf
+    per_tumour: true
+    received: 2026-12-03
+    received_via: TX viewer config.yaml pdf_patterns (WGS; ASCAT solutions had no WGS path)
+    notes: |
+      WGS CONIPHER PDFs the TX viewer shows, copied into data/tx_viewer_static/wgs/. No WGS ASCAT solutions source yet.
