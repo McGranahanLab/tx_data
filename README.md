@@ -80,3 +80,15 @@ error so a stale value can't mix mock and real files.
 pip install -e .[dev]
 pytest
 ```
+
+## TX viewer static files (opt-in, 2026-12-03)
+
+`python scripts/build_all.py --with-viewer-static` (pixi task `build-viewer-static`) also copies the PDFs the TX
+viewer shows into `data/tx_viewer_static/<cohort>/<tumour_id>/<kind>[/<sample>]/` and indexes them in
+`tx_viewer_static` (WES) and `wgs_tx_viewer_static` (WGS): CONIPHER mutation copy number plot, tree plot, and
+(WES) the ASCAT all-solutions PDF per sample. Default builds skip the step and leave an earlier copy in place;
+`_build_manifest.json` → `viewer_static.ran` records whether it ran. Unchanged files (same size and mtime) are
+not copied or hashed again, so the daily Nemo run (which should pass the flag) only copies new or changed PDFs.
+Missing PDFs go to `data/_issues/<table>.tsv`. Source patterns: `catalog/_sources.yml` (`tx_viewer_static`,
+`wgs_tx_viewer_static`).
+

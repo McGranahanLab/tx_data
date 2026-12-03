@@ -107,6 +107,12 @@ def _parse_args() -> argparse.Namespace:
         choices=("sandbox", "prod"),
         help="Override the source root used for the build.",
     )
+    parser.add_argument(
+        "--with-viewer-static",
+        action="store_true",
+        help="Also copy the TX viewer's PDFs into data/tx_viewer_static/ and index them "
+             "(tx_viewer_static, wgs_tx_viewer_static). Off by default; the daily Nemo cron passes it.",
+    )
     return parser.parse_args()
 
 
@@ -180,6 +186,9 @@ def _write_report(
     lines.append(f"nemo_root:    {manifest['nemo_root']}")
     lines.append(f"data_root:    {manifest['data_root']}")
     lines.append(f"is_mock:      {manifest['data_root_is_mock']}")
+    vs = manifest.get("viewer_static", {})
+    lines.append(f"viewer_static: {'ran' if vs.get('ran') else 'skipped (no --with-viewer-static)'}"
+                 + (f" {vs.get('tables')}" if vs.get("tables") else "") + (f" ERROR {vs['error']}" if vs.get("error") else ""))
     lines.append("")
 
     lines.append("Per-table status:")
@@ -237,6 +246,7 @@ def _write_manifest(
     data_root_is_mock_fn,
     failures: dict[str, dict[str, str]],
     log_fn,
+    viewer_static: dict | None = None,
 ) -> dict:
     row_counts = _collect_row_counts(data_dir, failures)
 
@@ -256,6 +266,8 @@ def _write_manifest(
             name: {"error_type": f["error_type"], "message": f["message"]}
             for name, f in failures.items()
         },
+        # Opt-in TX viewer static step (--with-viewer-static): whether it ran this build, and what it indexed.
+        "viewer_static": viewer_static or {"ran": False},
     }
     manifest_path = data_dir / "_build_manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
@@ -296,8 +308,17 @@ if __name__ == "__main__":
     except Exception as e:  # the check must never break a build
         log(f"alpaca_coverage check failed: {type(e).__name__}: {e}")
 
+    viewer_static = {"ran": False}
+    if args.with_viewer_static:
+        from tx_data.builds import tx_viewer_static
+        try:
+            viewer_static = tx_viewer_static.build(DATA_DIR)
+        except Exception as e:
+            log(f"FAILED tx_viewer_static: {type(e).__name__}: {e}")
+            viewer_static = {"ran": True, "error": f"{type(e).__name__}: {e}"}
+
     manifest = _write_manifest(
-        DATA_DIR, data_root, data_root_is_mock, failures, log,
+        DATA_DIR, data_root, data_root_is_mock, failures, log, viewer_static,
     )
     _write_report(DATA_DIR, manifest, failures, log)
 
