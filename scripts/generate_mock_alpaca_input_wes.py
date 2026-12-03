@@ -1,4 +1,5 @@
-"""Write the WES ALPACA input mocks: `<alpaca_wes_input>/<tumour_id>/ALPACA_input_table.csv` (msai_segments, 2026-11-24).
+"""Write the WES ALPACA input mocks: `<alpaca_wes_input>/<tumour_id>/ALPACA_input_table.csv` (msai_segments, 2026-11-24)
+and `ci_table.csv` next to it (alpaca_ci, 2026-12-03: observed CN +/- 0.25).
 
 Per tumour with a cp_table.csv in the mock, each sample's fractional allele CN on each ALPACA segment is the
 clone mixture of the mock ALPACA output (`all_tumours_combined.csv` pred_CN_A/B weighted by the cp_table
@@ -36,13 +37,19 @@ def main() -> None:
             rows = list(csv.reader(fh))
         samples, props = rows[0][:-1], {r[-1]: [float(x) for x in r[:-1]] for r in rows[1:]}
         out = ["tumour_id,segment,sample,cpnA,cpnB"]
+        ci = ["segment,sample,lower_CI_A,upper_CI_A,lower_CI_B,upper_CI_B,tumour_id,ci_value"]
         for seg in sorted(cn[tdir.name], key=lambda s: (s.split("_")[0].zfill(2), int(s.split("_")[1]))):
             for i, s in enumerate(samples):
                 a = sum(props[c][i] * cn[tdir.name][seg].get(c, (1, 1))[0] for c in props)
                 b = sum(props[c][i] * cn[tdir.name][seg].get(c, (1, 1))[1] for c in props)
                 a, b = (round(max(v + rng.uniform(-0.05, 0.05), 0.0), 4) for v in (a, b))
                 out.append(f"{tdir.name},{seg},{s},{a},{b}")
+                # ci_table.csv (alpaca_ci): a fixed-width interval around the observed CN, clipped at 0.
+                lo_a, hi_a, lo_b, hi_b = (round(v, 4) for v in (max(a - 0.25, 0.0), a + 0.25,
+                                                                 max(b - 0.25, 0.0), b + 0.25))
+                ci.append(f"{seg},{s},{lo_a},{hi_a},{lo_b},{hi_b},{tdir.name},0.5")
         (tdir / "ALPACA_input_table.csv").write_text("\n".join(out) + "\n")
+        (tdir / "ci_table.csv").write_text("\n".join(ci) + "\n")
         n += 1
     print(f"wrote ALPACA_input_table.csv for {n} WES mock tumours under {ALPACA_IN}")
 

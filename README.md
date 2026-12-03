@@ -22,7 +22,7 @@ are WES. Do not join WES and WGS tables without doing so explicitly.
 
 ## WES ALPACA source (2026-12-02)
 
-WES ALPACA tables (`clone_proportions`, `msai_segments`, `alpaca_trees`, `alpaca`, `alpaca_wgd_ratios`) read the
+WES ALPACA tables (`clone_proportions`, `msai_segments`, `alpaca_ci`, `alpaca_trees`, `alpaca`, `alpaca_wgd_ratios`) read the
 ALPACA production run directly, via two `alt_source_roots` aliases in `catalog/_sources.yml`:
 
 | Alias | Path (hg19 run) |

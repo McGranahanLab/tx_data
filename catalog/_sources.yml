@@ -312,6 +312,22 @@ sources:
       CONIPHER clusterInfo.txt (clusterID, SAMPLE, truncal, treeClust, meanCCF). WES counterpart of
       wgs_conipher_cluster_info; input of the WGD pipeline's CCF QC (WGD_pipeline, WES config).
 
+  alpaca_ci:
+    cohort: wes
+    source_root: alpaca_wes_input
+    relative_path_pattern: "{tumour_id}/ci_table.csv"
+    format: csv
+    header: true
+    per_tumour: true
+    per_tumour_layout: nested        # <alpaca_wes_input>/<tumour_id>/
+    tumour_id_form: "LTX0001-Tumour1"
+    received: 2026-12-03
+    received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+    notes: |
+      ALPACA input ci_table.csv (segment, sample, lower_CI_A, upper_CI_A, lower_CI_B, upper_CI_B, tumour_id,
+      ci_value): per-sample confidence interval of the phased allele copy number on each segment. Same folder
+      as ALPACA_input_table.csv (msai_segments). Real header TO CONFIRM on the first production build.
+
   msai_segments:
     cohort: wes
     source_root: alpaca_wes_input

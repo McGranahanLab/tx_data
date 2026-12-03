@@ -1,0 +1,97 @@
+# Catalog: alpaca_ci (WES). Added 2026-12-03 for the TX viewer Segment view (plan txviewer-tx_data T8b).
+name: alpaca_ci
+cohort: wes
+description: Per-sample confidence interval of the phased allele-specific copy number (A and B) on each ALPACA
+  segment, from the ALPACA input. ALPACA fits clone copy numbers inside these intervals; the TX viewer's Segment
+  view plots them next to the observed (msai_segments) and reconstructed copy number.
+provenance:
+  cohort: TRACERx 842 (WES)
+  hpc_source: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_input/tx842/default_run/<tumour_id>/ci_table.csv
+  format_on_source: CSV, header row, one per tumour (segment, sample, lower_CI_A, upper_CI_A, lower_CI_B, upper_CI_B, tumour_id, ci_value)
+  received: '2026-12-03'
+  received_via: TX viewer (FrancisCrickInstitute/txviewer) Segment view input; header from the viewer's mock
+  canonical_format: Parquet (after build script)
+  consumer: TX viewer Segment view (segment fit)
+primary_key:
+- tumour_id
+- sample
+- segment
+grain: one row per (WES tumour x sample x ALPACA segment)
+genome_build: hg19
+chr_prefix: false
+columns:
+- name: tumour_id
+  type: VARCHAR
+  description: Canonical tumour ID (`LTX0001-Tumour1`), the folder name under the ALPACA input run folder; the file's tumour_id must agree.
+  null_semantics: not_applicable
+  derived: true
+- name: patient_id
+  type: VARCHAR
+  description: Patient ID (`LTX0001`).
+  null_semantics: not_applicable
+  derived: true
+- name: sample
+  type: VARCHAR
+  description: Source `sample` in the dash form, as in msai_segments (joins msai_segments.sample).
+  null_semantics: not_applicable
+  derived: false
+- name: segment
+  type: VARCHAR
+  description: ALPACA segment id `<chr>_<start>_<end>`, verbatim (join key with alpaca.segment).
+  null_semantics: not_applicable
+  derived: false
+- name: chr
+  type: VARCHAR
+  description: Chromosome from `segment`, no `chr` prefix.
+  null_semantics: not_applicable
+  derived: true
+- name: start
+  type: BIGINT
+  description: Segment start from `segment`, hg19.
+  null_semantics: not_applicable
+  derived: true
+- name: end
+  type: BIGINT
+  description: Segment end from `segment`, hg19.
+  null_semantics: not_applicable
+  derived: true
+- name: lower_CI_A
+  type: DOUBLE
+  description: Lower bound of allele A copy number in this sample.
+  null_semantics: missing_on_source
+  derived: false
+- name: upper_CI_A
+  type: DOUBLE
+  description: Upper bound of allele A copy number in this sample.
+  null_semantics: missing_on_source
+  derived: false
+- name: lower_CI_B
+  type: DOUBLE
+  description: Lower bound of allele B copy number in this sample.
+  null_semantics: missing_on_source
+  derived: false
+- name: upper_CI_B
+  type: DOUBLE
+  description: Upper bound of allele B copy number in this sample.
+  null_semantics: missing_on_source
+  derived: false
+- name: ci_value
+  type: DOUBLE
+  description: Source `ci_value` (the interval setting used for this tumour); null when the file has no such column.
+  null_semantics: missing_on_source
+  derived: false
+relationships:
+- column:
+  - tumour_id
+  - sample
+  - chr
+  - start
+  references:
+  - msai_segments.tumour_id
+  - msai_segments.sample
+  - msai_segments.chr
+  - msai_segments.start
+open_questions:
+- Real WES ci_table.csv header not seen yet; assumed the viewer mock's (segment, sample, lower_CI_A, upper_CI_A,
+  lower_CI_B, upper_CI_B, tumour_id, ci_value). The build fails with the actual header if the required columns differ.
+- Meaning of `ci_value` (interval width? confidence level?) to confirm with the ALPACA authors.
