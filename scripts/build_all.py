@@ -32,7 +32,6 @@ TABLES = (
     "alphamissense",
     "driver_list",
     "alpaca",
-    "alpaca_wgd_ratios",
     # alpaca_corrected emits TWO parquets (alpaca_corrected, alpaca_wgd_ratios_corrected)
     "alpaca_corrected",
     "alpaca_ccd_corrected",   # CCD on the corrected CN; same location as alpaca_corrected
@@ -70,6 +69,8 @@ TABLES = (
     "wgs_alpaca_wgd_ratios",
     # trees (ALPACA input), cohort facts, chromosome lengths (2026-11-19)
     "alpaca_trees",
+    # computed from alpaca + alpaca_trees (Piotr, 2026-12-18: not read from ALPACA output any more)
+    "alpaca_wgd_ratios",
     "wgs_alpaca_trees",
     # single-sample / single-clone tumours per cohort (Piotr, 2026-11-25); after the cp_table and CONIPHER
     # tables they count from, before cohort_metadata, which summarises them
