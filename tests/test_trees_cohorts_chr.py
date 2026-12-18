@@ -27,6 +27,7 @@ def built():
     chr_ = BUILDERS["chr_table"]()
     out |= {"chr_table_hg19": chr_["hg19"], "chr_table_hg38": chr_["hg38"]}
     out["wgs_ratios"] = BUILDERS["wgs_alpaca_wgd_ratios"]()
+    BUILDERS["alpaca"]()                                       # alpaca_wgd_ratios is computed from it
     out["wes_ratios"] = BUILDERS["alpaca_wgd_ratios"]()
     yield out
     mp.undo()

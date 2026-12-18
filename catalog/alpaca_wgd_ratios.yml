@@ -14,26 +14,23 @@ description: |
 
 provenance:
   cohort: TRACERx 842 (Tx842)
-  hpc_source_pattern: /nemo/project/proj-tracerx-lung/tctProjects/CN-CCF/tracerx800/hg19/alpaca_output/tx842/default_run/tumour_results/<tumour_id>/wgd_ratio_scores.csv
+  hpc_source_pattern: "computed in tx_data from alpaca + alpaca_trees (no source file)"
   hpc_source_status: |
-    Format CONFIRMED by Piotr 2026-11-09 (then read through the release link
-    `tracerx_842/ALPACA/output/tumour_results/<tumour>/`). Since 2026-12-02
-    read from the hg19 production run folder (pattern above). The release run writes the 12-column format
-    (tumour_id, clone, parent, ratio_A, ratio_B, ratio_total,
-    segments_used_A, segments_used_B, segments_used_total, weight_sum_A,
-    weight_sum_B, weight_sum_total) and is consistent with the cohort ALPACA
-    output `cohort_results/all_tumours_combined.csv` of the same run (`alpaca`).
-    An older run wrote `tracerx800/output/tx842/snp_filt_0_cn_rec_FFT/tumour_results/<tumour>/wgd_ratio_scores.csv`;
-    not used.
-  format_on_source: comma-separated CSV, one file per tumour, header row, no index column
+    Computed by the tx_data build since 2026-12-18 (Piotr: the WES ALPACA Nextflow run in
+    tracerx800/hg19/alpaca_output/tx842/default_run does not run `alpaca wgd`, so there are no
+    per-tumour wgd_ratio_scores.csv files; the ratios belong in tx_data and downstream code reads
+    them from here). Inputs: `alpaca` (pred_CN_A/B per segment × clone) and `alpaca_trees` (the
+    tree_paths.json ALPACA was given). The port reproduces real `alpaca wgd` output exactly on the
+    mock (tests/test_alpaca_wgd_ratios_compute.py). Until 2026-12-18 the build read
+    `tumour_results/<tumour_id>/wgd_ratio_scores.csv` from the ALPACA run folder.
+  format_on_source: none (derived table)
   received: 2026-11-07
-  received_via: Piotr (lab request); columns and semantics read from ALPACA-model source; path, format and consistency with `alpaca` confirmed by Piotr 2026-11-09
-  canonical_format: Parquet (after build script) — all tumours concatenated
+  received_via: Piotr (lab request); columns and semantics from ALPACA-model source; computed in tx_data from 2026-12-18 (Piotr)
+  canonical_format: Parquet (computed by the build, after alpaca and alpaca_trees)
   pipeline: |
-    `alpaca wgd --alpaca_output_path <single-tumour ALPACA output csv>
-     --tree_path <tree_paths.json|.nwk> --output_directory <dir>`
-    (McGranahanLab/ALPACA-model 9d3c2f0: alpaca/__main__.py → scripts.py
-    `run_calculate_wgd` → analysis.py `calculate_wgd_ratios`).
+    Port of ALPACA's `calculate_wgd_ratios` (McGranahanLab/ALPACA-model 79cf12d,
+    alpaca/analysis.py:120; CLI `alpaca wgd`) in src/tx_data/builds/alpaca_wgd_ratios.py,
+    run on every tumour in `alpaca` with a tree in `alpaca_trees`.
     For each clone, parent = the preceding clone on its tree path
     (`utils.find_parent`); the MRCA's parent is `diploid` (CN 1|1 at every
     segment). Per allele X ∈ {A, B, total}:
@@ -54,7 +51,7 @@ joins:
     on:
       - "alpaca_wgd_ratios.tumour_id = alpaca.tumour_id"
       - "alpaca_wgd_ratios.clone = alpaca.clone"
-    notes: "Computed from exactly these ALPACA rows; same clone set per tumour. Same release run as all_tumours_combined.csv (Piotr 2026-11-09)."
+    notes: "Computed from exactly these ALPACA rows in the same build; same clone set per tumour."
   wgd_calls:
     on:
       - "alpaca_wgd_ratios.tumour_id = wgd_calls.tumour_id"
@@ -85,8 +82,7 @@ columns:
   - name: tumour_id
     type: VARCHAR
     description: |
-      Canonical tumour ID (`LTX0001-Tumour1`), from the file's `tumour_id`
-      column. The build checks it matches the containing directory name.
+      Canonical tumour ID (`LTX0001-Tumour1`), as in `alpaca`.
     null_semantics: not_applicable
 
   - name: clone
@@ -103,19 +99,19 @@ columns:
     type: DOUBLE
     description: "Segment-length-weighted mean of child CN_A / parent CN_A over segments with parent CN_A > 0."
     null_semantics: not_applicable
-    notes: "NULL (NaN on source) only if the parent has CN_A = 0 on every segment."
+    notes: "NULL (NaN in ALPACA) only if the parent has CN_A = 0 on every segment."
 
   - name: ratio_B
     type: DOUBLE
     description: "As ratio_A for allele B."
     null_semantics: not_applicable
-    notes: "NULL (NaN on source) only if the parent has CN_B = 0 on every segment."
+    notes: "NULL (NaN in ALPACA) only if the parent has CN_B = 0 on every segment."
 
   - name: ratio_total
     type: DOUBLE
     description: "As ratio_A for total CN (A + B)."
     null_semantics: not_applicable
-    notes: "NULL (NaN on source) only if the parent has total CN = 0 on every segment."
+    notes: "NULL (NaN in ALPACA) only if the parent has total CN = 0 on every segment."
 
   - name: segments_used_A
     type: BIGINT
@@ -159,8 +155,9 @@ relationships:
     notes: "Except parent = 'diploid'."
 
 scope_notes: |
-  Per-tumour files, concatenated by the build. Only tumours ALPACA ran on
-  (those with a tree). Allele A/B are ALPACA's labels, not major/minor, so
+  Computed by the build for every tumour in `alpaca` with a tree in
+  `alpaca_trees`; tumours without a tree (or whose tree/CN disagree) are
+  skipped and listed in the build issues. Allele A/B are ALPACA's labels, not major/minor, so
   ratio_A and ratio_B are not interchangeable across clones of different
   tumours. The ratio averages over segments only, so it is not exactly
   "ploidy ratio": segments where the parent is 0 for that allele drop out.
